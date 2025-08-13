@@ -1,27 +1,45 @@
-from typing import Any, Dict, List
+from typing import List, Optional, Any
 
 from langgraph.graph import StateGraph, END
 
-from src.metrics import METRICS
-from src.graph.nodes import make_metric_node
+from src.graph.nodes import make_metric_node, make_summary_node
+from src.graph.spec import GRAPH_SPEC, GraphSpec
 from src.utils.schema import ScoreState
 
 
-def make_graph():
+def make_graph(spec: GraphSpec = GRAPH_SPEC, checkpointer: Optional[Any] = None):
     builder = StateGraph(ScoreState)
 
-    metric_keys: List[str] = []
-    for m in METRICS:
-        key = m["key"]
-        metric_keys.append(key)
-        builder.add_node(key, make_metric_node(key, m["title"], m["instruction"]))
+    node_keys: List[str] = []
+    for n in spec.get("nodes", []):
+        key = n["key"]
+        node_keys.append(key)
+        if key == "summary":
+            builder.add_node(key, make_summary_node())
+        else:
+            builder.add_node(key, make_metric_node(key, n["title"], n["instruction"]))
 
-    if not metric_keys:
-        raise ValueError("No metrics defined.")
+    if not node_keys:
+        raise ValueError("GraphSpec has no nodes.")
 
-    builder.set_entry_point(metric_keys[0])
-    for i in range(len(metric_keys) - 1):
-        builder.add_edge(metric_keys[i], metric_keys[i + 1])
-    builder.add_edge(metric_keys[-1], END)
+    entry = spec.get("entry") or node_keys[0]
+    builder.set_entry_point(entry)
 
+    edges = spec.get("edges", [])
+    if not edges:
+        # Default to linear order of node_keys ending at END
+        for i in range(len(node_keys) - 1):
+            builder.add_edge(node_keys[i], node_keys[i + 1])
+        builder.add_edge(node_keys[-1], END)
+    else:
+        for e in edges:
+            source = e["source"]
+            target = e["target"]
+            if target == "END":
+                builder.add_edge(source, END)
+            else:
+                builder.add_edge(source, target)
+
+    if checkpointer is not None:
+        return builder.compile(checkpointer=checkpointer)
     return builder.compile()
