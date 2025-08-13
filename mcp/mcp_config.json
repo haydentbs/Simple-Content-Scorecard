@@ -1,0 +1,8 @@
+{
+    "mcpServers": {
+      "content-scorecard": {
+        "command": "python",
+        "args": ["/Users/haydentibbals/Documents/RBC/content-scorecard-simple/mcp/mcp_server.py"]
+      }
+    }
+  }
