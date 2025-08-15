@@ -21,8 +21,13 @@ class GraphSpec(TypedDict, total=False):
 # Declarative graph specification. Edit this to change the flow.
 # The edges are explicit to make the sequence/branching clear.
 GRAPH_SPEC: GraphSpec = {
-    "entry": "clarity",
+    "entry": "parallel_metrics",
     "nodes": [
+        {
+            "key": "parallel_metrics",
+            "title": "Parallel Metrics Evaluation",
+            "instruction": "Evaluate all metrics in parallel",
+        },
         {
             "key": "clarity",
             "title": "Clarity & Readability",
@@ -64,6 +69,19 @@ GRAPH_SPEC: GraphSpec = {
             ),
         },
         {
+            "key": "join",
+            "title": "Join All Metrics",
+            "instruction": "Wait for all metric evaluations to complete",
+        },
+        {
+            "key": "top3actions",
+            "title": "Top 3 Actionable Improvements",
+            "instruction": (
+                "Based on the evaluation scores and rationales, identify the top 3 most important"
+                " and actionable improvements that would have the biggest impact on content quality."
+            ),
+        },
+        {
             "key": "summary",
             "title": "Overall Summary",
             "instruction": (
@@ -72,11 +90,18 @@ GRAPH_SPEC: GraphSpec = {
         },
     ],
     "edges": [
-        {"source": "clarity", "target": "audience"},
-        {"source": "audience", "target": "structure"},
-        {"source": "structure", "target": "credibility"},
-        {"source": "credibility", "target": "tone"},
-        {"source": "tone", "target": "summary"},
+        {"source": "parallel_metrics", "target": "clarity"},
+        {"source": "parallel_metrics", "target": "audience"},
+        {"source": "parallel_metrics", "target": "structure"},
+        {"source": "parallel_metrics", "target": "credibility"},
+        {"source": "parallel_metrics", "target": "tone"},
+        {"source": "clarity", "target": "join"},
+        {"source": "audience", "target": "join"},
+        {"source": "structure", "target": "join"},
+        {"source": "credibility", "target": "join"},
+        {"source": "tone", "target": "join"},
+        {"source": "join", "target": "top3actions"},
+        {"source": "top3actions", "target": "summary"},
         {"source": "summary", "target": "END"},
     ],
 }

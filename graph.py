@@ -20,7 +20,12 @@ def run(content: str) -> Dict[str, Any]:
     final_state = _local_graph.invoke(initial, config={"configurable": {"thread_id": "local"}})
     scores = [v.get("score", 0) for v in final_state.get("scores", {}).values()]
     average = round(sum(scores) / len(scores), 2) if scores else 0.0
-    return {"scores": final_state["scores"], "average": average, "summary": final_state.get("summary", "")}
+    return {
+        "scores": final_state["scores"], 
+        "average": average, 
+        "top3actions": final_state.get("top3actions", ""),
+        "summary": final_state.get("summary", "")
+    }
 
 
 def visualize() -> str:
