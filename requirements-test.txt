@@ -1,0 +1,24 @@
+# Testing dependencies for Financial Content Analysis System
+pytest>=7.0.0
+pytest-cov>=4.0.0
+pytest-mock>=3.10.0
+pytest-xdist>=3.0.0
+pytest-html>=3.1.0
+pytest-json-report>=1.5.0
+
+# Coverage and quality tools
+coverage>=7.0.0
+black>=23.0.0
+flake8>=6.0.0
+mypy>=1.0.0
+
+# Mocking and testing utilities
+responses>=0.23.0
+freezegun>=1.2.0
+factory-boy>=3.2.0
+
+# Performance testing
+pytest-benchmark>=4.0.0
+
+# Async testing support
+pytest-asyncio>=0.21.0
