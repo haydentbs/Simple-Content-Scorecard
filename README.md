@@ -1,118 +1,166 @@
-## Content Scorecard (LangGraph + LangChain)
+# Financial Content Scorecard
 
-Minimal, readable agentic flow that scores content across five principles. The
-graph is defined declaratively so it’s easy to visualize and change.
+A sophisticated content evaluation system specifically designed for financial firms to analyze content before sending it to clients. This system evaluates content across 7 key dimensions critical for financial industry communications.
 
-### Setup
-1. Python 3.10+
-2. Install deps:
+## 🎯 Purpose
+
+This tool helps financial professionals ensure their client communications meet high standards for:
+- **Regulatory Compliance** - SEC, FINRA, and industry best practices
+- **Client Value** - Clear, actionable insights that benefit clients
+- **Professional Standards** - Trust-building, accurate, and well-structured content
+- **Risk Management** - Proper disclosures and balanced information
+
+## 🏗️ Architecture
+
+The system uses LangGraph to orchestrate parallel evaluation of content across multiple dimensions, then synthesizes results into actionable insights.
+
+### Graph Structure
+```
+parallel_metrics → [clarity, compliance, accuracy, client_focus, professional_tone, structure, actionability] → join → top3actions → summary → END
+```
+
+## 📊 Evaluation Metrics
+
+### 1. **Financial Clarity & Accessibility** (9-10 scale)
+- Assesses how clearly complex financial concepts are explained
+- Evaluates use of plain language and avoidance of unnecessary jargon
+- Ensures content is accessible to target client sophistication level
+
+### 2. **Regulatory Compliance & Risk Disclosure** (9-10 scale)
+- Checks adherence to financial regulatory requirements
+- Verifies proper risk disclosures and disclaimers
+- Ensures compliance with SEC, FINRA, and other relevant regulations
+
+### 3. **Financial Accuracy & Data Integrity** (9-10 scale)
+- Assesses factual accuracy of financial information and calculations
+- Checks for current/relevant data and proper sourcing
+- Verifies performance claims are substantiated
+
+### 4. **Client-Centric Value Proposition** (9-10 scale)
+- Evaluates how well content addresses client needs and goals
+- Assesses whether benefits are clearly articulated from client perspective
+- Checks for personalized insights and actionable recommendations
+
+### 5. **Professional Tone & Trust Building** (9-10 scale)
+- Assesses tone that conveys expertise, reliability, and trustworthiness
+- Evaluates balance between confidence and humility
+- Ensures consistency with firm's brand voice
+
+### 6. **Logical Structure & Executive Summary** (9-10 scale)
+- Judges logical flow and organization of financial content
+- Checks for clear executive summary and logical progression
+- Evaluates appropriate use of headings and visual aids
+
+### 7. **Actionable Insights & Next Steps** (9-10 scale)
+- Evaluates whether content provides clear, actionable next steps
+- Assesses if recommendations are specific and implementable
+- Checks for clear calls-to-action and follow-up guidance
+
+## 🚀 Quick Start
+
+### Prerequisites
 ```bash
 pip install -r requirements.txt
 ```
-3. Set your OpenAI key (copy `.env.example` to `.env` or export):
+
+### Environment Setup
 ```bash
-export OPENAI_API_KEY=YOUR_KEY
+export OPENAI_API_KEY="your-api-key-here"
 ```
 
-### Run
+### Basic Usage
 ```bash
-python main.py "Your content to evaluate goes here."
+# Evaluate content from command line
+python main.py "Your financial content here"
+
+# Or run the comprehensive test suite
+python test_financial_analysis.py
 ```
-Or run without args to be prompted for input.
 
-### Output
-Prints a JSON of per-metric scores and rationales, plus an overall average.
+### MCP Server Usage
+```bash
+cd mcp
+python mcp_server.py
+```
 
-### Editing and visualizing the graph
+## 📝 Example Output
 
-The evaluation graph is defined in `src/graph/spec.py` via `GRAPH_SPEC`:
+```json
+{
+  "scores": {
+    "clarity": {"score": 8, "rationale": "Good use of plain language, but some technical terms could be better explained."},
+    "compliance": {"score": 9, "rationale": "Proper risk disclosures and regulatory compliance maintained throughout."},
+    "accuracy": {"score": 9, "rationale": "Financial data is current and properly sourced with clear timeframes."},
+    "client_focus": {"score": 8, "rationale": "Addresses client concerns well, but could be more personalized."},
+    "professional_tone": {"score": 9, "rationale": "Balanced tone that builds trust while maintaining expertise."},
+    "structure": {"score": 7, "rationale": "Logical flow but executive summary could be more prominent."},
+    "actionability": {"score": 8, "rationale": "Clear next steps provided, though some recommendations could be more specific."}
+  },
+  "average": 8.29,
+  "top3actions": "Prioritize enhancing the executive summary visibility, add more specific client personalization examples, and provide more detailed implementation steps for recommendations.",
+  "summary": "Strong financial content with excellent compliance and accuracy. Key areas for improvement include enhancing the executive summary prominence and adding more client-specific personalization to increase engagement and actionability."
+}
+```
 
-- Edit `nodes` to add/remove metrics (each node has `key`, `title`, and `instruction`).
-- Edit `edges` to control the explicit flow between nodes. Use the literal string `END` as a terminal target.
-- Optionally change `entry` to set the starting node.
+## 🔧 Customization
 
-To visualize the current flow as a Mermaid diagram, run:
+### Adding New Metrics
+Edit `src/graph/spec.py` to add new evaluation dimensions:
 
 ```python
-from graph import visualize
-print(visualize())
+{
+    "key": "new_metric",
+    "title": "New Metric Title",
+    "instruction": "Detailed evaluation criteria..."
+}
 ```
 
-Paste the output into a Mermaid renderer to see the graph.
+### Modifying Prompts
+Edit `src/utils/prompts.py` to adjust evaluation criteria and scoring guidelines.
 
-### Use with LangGraph Studio
+### Changing Graph Flow
+Modify the `edges` section in `src/graph/spec.py` to change evaluation sequence.
 
-This project is ready to run with LangGraph Studio for local inspection of threads, state, and step-by-step execution.
+## 🧪 Testing
 
-1) Install the CLI (and in-memory store):
+The system includes comprehensive test cases covering:
+- High-quality financial content
+- Content with compliance issues
+- Technical but unclear content
+- Client-focused but poorly structured content
 
+Run tests with:
 ```bash
-pip install -U "langgraph-cli[inmem]"
+python test_financial_analysis.py
 ```
 
-2) Start the local dev server in this repo root:
+## 📋 Best Practices
 
-```bash
-langgraph dev
-```
+### For Financial Content Creators
+1. **Start with an executive summary** - Make key points immediately clear
+2. **Use plain language** - Explain complex concepts simply
+3. **Include proper disclaimers** - Always add risk disclosures
+4. **Be specific** - Provide concrete examples and actionable steps
+5. **Consider your audience** - Match sophistication level to client needs
 
-If you are using Safari, run with a tunnel:
+### For Compliance Officers
+1. **Review risk disclosures** - Ensure all material risks are disclosed
+2. **Check performance claims** - Verify all statements are substantiated
+3. **Validate regulatory language** - Use approved disclaimer templates
+4. **Maintain audit trail** - Document all content reviews
 
-```bash
-langgraph dev --tunnel
-```
+## 🤝 Contributing
 
-You should see logs like:
+This system is designed to be easily extensible. Key areas for contribution:
+- Additional financial industry-specific metrics
+- Enhanced compliance checking algorithms
+- Integration with regulatory databases
+- Custom scoring algorithms for specific use cases
 
-```
-Ready!
-* API: http://localhost:2024
-* Docs: http://localhost:2024/docs
-* LangGraph Studio Web UI: https://smith.langchain.com/studio/?baseUrl=http://127.0.0.1:2024
-```
+## 📄 License
 
-Alternatively, open Studio directly at:
+[Add your license information here]
 
-```
-https://smith.langchain.com/studio/?baseUrl=http://127.0.0.1:2024
-```
+## 🆘 Support
 
-Notes:
-- The app exposes the compiled graph as `app` in `graph.py`, and uses an in-memory checkpointer so threads persist during the dev session.
-- To disable LangSmith tracing for local dev, set `LANGSMITH_TRACING=false` in your `.env`.
-
-Reference: "Use LangGraph Studio" guide in LangGraph docs.
-
-### Use with MCP Inspector
-
-This repo includes a minimal MCP stdio server exposing a `generate_feedback` tool via `mcp/mcp_server.py` (implemented with FastMCP). You can test and debug it using MCP Inspector.
-
-Prereqs:
-- Node.js 18+ (Inspector runs via `npx`)
-- Python deps installed (see Setup above)
-- `OPENAI_API_KEY` set in your shell or `.env`
-
-Quick start (run Inspector directly against the server entry):
-
-```bash
-npx @modelcontextprotocol/inspector python mcp/mcp_server.py
-```
-
-If you need to pass environment variables explicitly:
-
-```bash
-npx @modelcontextprotocol/inspector -e OPENAI_API_KEY=$OPENAI_API_KEY -- python mcp/mcp_server.py
-```
-
-Using the included config file:
-
-```bash
-npx @modelcontextprotocol/inspector --config mcp/mcp_config.json --server content-scorecard
-```
-
-Then open the Inspector UI at `http://localhost:6274`.
-
-Notes:
-- The MCP server exposes a single tool `generate_feedback(content: string)` that returns scores, rationales, an average, and summary.
-- The server runs over stdio and does not expose resources or prompts.
-- If you prefer, you can add `"env"` to `mcp/mcp_config.json` to set keys for Inspector sessions.
+For questions or issues, please refer to the test cases in `test_financial_analysis.py` or review the graph specification in `src/graph/spec.py`.
